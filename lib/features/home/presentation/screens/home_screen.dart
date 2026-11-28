@@ -19,6 +19,7 @@ import '../../../settings/presentation/controllers/ad_entitlement_controller.dar
 import '../../../settings/presentation/controllers/reminder_controller.dart';
 import '../../../recitation/data/daily_recitation_log.dart';
 import '../../../support/presentation/support_prompt.dart';
+import '../../../update/presentation/update_prompt.dart';
 import '../widgets/category_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -39,7 +40,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     _scheduleNextDay();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await Future<void>.delayed(const Duration(milliseconds: 700));
-      if (mounted) await showRandomSupportPrompt(context, ref);
+      if (!mounted) return;
+      final updateShown = await showPlayUpdatePrompt(context);
+      if (mounted && !updateShown) await showRandomSupportPrompt(context, ref);
     });
   }
 
