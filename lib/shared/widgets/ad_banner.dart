@@ -19,6 +19,7 @@ class _AppBannerAdState extends ConsumerState<AppBannerAd> {
   @override
   void initState() {
     super.initState();
+    if (AdService.adsTemporarilySuspended) return;
     _ad = BannerAd(
       adUnitId: AdService.androidBanner,
       size: AdSize.banner,
@@ -43,7 +44,10 @@ class _AppBannerAdState extends ConsumerState<AppBannerAd> {
 
   @override
   Widget build(BuildContext context) {
-    if (!ref.watch(shouldShowAdsProvider) || !_loaded || _ad == null) {
+    if (AdService.adsTemporarilySuspended ||
+        !ref.watch(shouldShowAdsProvider) ||
+        !_loaded ||
+        _ad == null) {
       return const SizedBox.shrink();
     }
     return SizedBox(

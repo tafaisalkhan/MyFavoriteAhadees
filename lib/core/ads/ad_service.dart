@@ -9,9 +9,18 @@ class AdService {
   AdService._();
   static final instance = AdService._();
 
-  static const androidInterstitial = String.fromEnvironment('ADMOB_INTERSTITIAL_ID', defaultValue: 'ca-app-pub-3940256099942544/1033173712');
-  static const androidBanner = String.fromEnvironment('ADMOB_BANNER_ID', defaultValue: 'ca-app-pub-3940256099942544/6300978111');
+  static const androidInterstitial = String.fromEnvironment(
+    'ADMOB_INTERSTITIAL_ID',
+    defaultValue: 'ca-app-pub-3940256099942544/1033173712',
+  );
+  static const androidBanner = String.fromEnvironment(
+    'ADMOB_BANNER_ID',
+    defaultValue: 'ca-app-pub-3940256099942544/6300978111',
+  );
   static const removeAdsProductId = 'remove_ads';
+  // AdMob account suspension safety switch. Keep every ad format disabled
+  // until serving is restored and this is deliberately changed to false.
+  static const adsTemporarilySuspended = true;
 
   final _random = Random();
   InterstitialAd? _interstitial;
@@ -24,6 +33,10 @@ class AdService {
   int _nextAt = 5;
 
   Future<void> initialize() async {
+    if (adsTemporarilySuspended) {
+      _adsEnabled = false;
+      return;
+    }
     await MobileAds.instance.initialize();
     _nextAt = _random.nextBool() ? 5 : 6;
     _load();
@@ -33,7 +46,7 @@ class AdService {
   }
 
   void setAdsEnabled(bool enabled) {
-    _adsEnabled = enabled;
+    _adsEnabled = enabled && !adsTemporarilySuspended;
     if (!enabled) {
       _firstInterstitialTimer?.cancel();
       _interstitial?.dispose();
